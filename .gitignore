@@ -1,0 +1,30 @@
+# .NET build outputs
+**/bin/
+**/obj/
+**/out/
+**/publish/
+
+# Database files
+*.db
+*.db-shm
+*.db-wal
+
+# User-specific settings
+**/appsettings.Development.json
+**/launchSettings.json
+
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# VS Code
+.vscode/
+*.code-workspace
+
+# Misc
+Thumbs.db
+Desktop.ini
+.DS_Store

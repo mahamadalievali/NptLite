@@ -1,0 +1,6 @@
+{
+  "Telegram": {
+    "GnsBotToken": "ВСТАВЬ_ТОКЕН_БОТА_ГНС",
+    "GnsChatId": "ВСТАВЬ_CHAT_ID"
+  }
+}
