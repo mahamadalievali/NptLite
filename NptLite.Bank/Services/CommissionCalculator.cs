@@ -1,5 +1,5 @@
 namespace NptLite.Bank.Services;
-
+//рассчет комиссиий
 public class CommissionCalculator : ICommissionCalculator
 {
     public decimal Calculate(decimal amount) => amount switch
