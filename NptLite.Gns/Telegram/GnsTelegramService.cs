@@ -35,10 +35,13 @@ public class GnsTelegramService : IGnsTelegramService
         await SendMessageAsync($"Принят к оплате: {number}, ИНН: {MaskTin(tin)}, сумма: {debtSum:F2} KGS");
     }
 
-    public async Task SendNptPaidAsync(string number, decimal sum, int newStatus)
+    public async Task SendNptPaidAsync(string number, decimal sum, decimal paidSumTotal, decimal debtSum, int newStatus)
     {
-        var statusText = newStatus == 3 ? "Исполнено" : "Частично";
-        await SendMessageAsync($"Оплата: {number} — {sum:F2} KGS. Статус: {statusText}");
+    var message = newStatus == 3
+        ? $"Оплата: {number} — {sum:F2} KGS. Статус: Исполнено"
+        : $"Частичная оплата: {number} — {paidSumTotal:F2} из {debtSum:F2} KGS";
+
+    await SendMessageAsync(message);
     }
 
     public async Task SendMessageAsync(string message)

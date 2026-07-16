@@ -22,13 +22,35 @@ public class AdminController : ControllerBase
             return BadRequest("Неверные данные: DebtSum > 0, Tin = 14 символов");
 
         var entity = await _nptService.CreateAsync(dto);
-        return CreatedAtAction(nameof(NptController.GetByNumber), "Npt", new { number = entity.Number }, entity);
+        
+        // Возвращаем DTO, а не модель, чтобы избежать циклических ссылок
+        var response = new NptResponseDto(
+            entity.Number,
+            dto.Tin,              // берём из запроса
+            dto.FullName,         // берём из запроса
+            entity.DebtSum,
+            entity.Status,
+            entity.CreatedAt
+        );
+        
+        return CreatedAtAction(nameof(NptController.GetByNumber), "Npt", new { number = entity.Number }, response);
     }
 
     [HttpGet("npt")]
     public async Task<IActionResult> GetAll()
     {
-        var all = await _nptService.GetAllAsync();
-        return Ok(all);
+        var entities = await _nptService.GetAllAsync();
+        
+        // Преобразуем модели в DTO
+        var response = entities.Select(e => new NptResponseDto(
+            e.Number,
+            e.Taxpayer?.Tin ?? string.Empty,
+            e.Taxpayer?.FullName ?? string.Empty,
+            e.DebtSum,
+            e.Status,
+            e.CreatedAt
+        ));
+        
+        return Ok(response);
     }
 }

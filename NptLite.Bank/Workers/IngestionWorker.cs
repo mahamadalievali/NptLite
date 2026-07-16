@@ -52,8 +52,17 @@ public class IngestionWorker : BackgroundService
                     }
                     else
                     {
-                        existing.DebtSum   = dto.DebtSum;
+                        existing.DebtSum = dto.DebtSum;
                         existing.GnsStatus = dto.Status;
+                        // Если НПТ ещё не оплачен (статус 2 или 4), возвращаем его в очередь обработки
+                        if (dto.Status == 2 || dto.Status == 4)
+                        {
+                            existing.InternalStatus = NptInternalStatus.New;
+                        }
+                        else if (dto.Status == 3)
+                        {
+                            existing.InternalStatus = NptInternalStatus.ClosedExternally;
+                        }
                         await repo.UpdateAsync(existing);
                     }
                 }

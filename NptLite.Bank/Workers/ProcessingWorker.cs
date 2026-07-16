@@ -69,6 +69,16 @@ public class ProcessingWorker : BackgroundService
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Критическая ошибка ProcessingWorker");
+                try
+                {
+                    using var errScope = _services.CreateScope();
+                    var telegram = errScope.ServiceProvider.GetRequiredService<IBankTelegramService>();
+                    await telegram.SendErrorAsync($"Воркер упал: {ex.Message}");
+                }
+                catch (Exception notifyEx)
+                {
+                    _logger.LogError(notifyEx, "Не удалось отправить уведомление о падении воркера");
+                }
             }
         }
     }

@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using NptLite.Gns.Exceptions;
 using NptLite.Gns.Models;
 using NptLite.Gns.Repositories;
@@ -12,6 +13,12 @@ public class NptService : INptService
     private readonly ITaxpayerRepository _taxpayerRepo;
     private readonly IGnsTelegramService _telegram;
     private readonly ILogger<NptService> _logger;
+
+    // Тротлинг уведомлений "Принят к оплате": без этого банк, проверяя статус
+    // перед каждой попыткой оплаты (в т.ч. пока не хватает денег и он спрашивает
+    // каждые ~10 сек), заспамит Telegram ГНС одинаковыми сообщениями.
+    private static readonly ConcurrentDictionary<string, DateTime> _lastAcceptedNotify = new();
+    private static readonly TimeSpan _acceptedNotifyCooldown = TimeSpan.FromMinutes(5);
 
     public NptService(
         INptRepository nptRepo,
@@ -43,11 +50,16 @@ public class NptService : INptService
         var entity = await _nptRepo.FindByNumberAsync(number);
         if (entity == null) return null;
 
-        _ = Task.Run(async () =>
+        var now = DateTime.UtcNow;
+        if (!_lastAcceptedNotify.TryGetValue(number, out var last) || now - last >= _acceptedNotifyCooldown)
         {
-            try { await _telegram.SendNptAcceptedAsync(entity.Number, entity.Taxpayer.Tin, entity.DebtSum); }
-            catch (Exception ex) { _logger.LogWarning(ex, "Ошибка отправки в Telegram"); }
-        });
+            _lastAcceptedNotify[number] = now;
+            _ = Task.Run(async () =>
+            {
+                try { await _telegram.SendNptAcceptedAsync(entity.Number, entity.Taxpayer.Tin, entity.DebtSum); }
+                catch (Exception ex) { _logger.LogWarning(ex, "Ошибка отправки в Telegram"); }
+            });
+        }
 
         return new NptDetailDto(
             entity.Number,
@@ -73,7 +85,7 @@ public class NptService : INptService
 
         _ = Task.Run(async () =>
         {
-            try { await _telegram.SendNptPaidAsync(entity.Number, dto.Sum, entity.Status); }
+            try { await _telegram.SendNptPaidAsync(entity.Number, dto.Sum, entity.PaidSum, entity.DebtSum, entity.Status); }
             catch (Exception ex) { _logger.LogWarning(ex, "Ошибка отправки в Telegram"); }
         });
 
@@ -92,8 +104,15 @@ public class NptService : INptService
             });
         }
 
-        int seq = await _nptRepo.GetNextSequenceAsync();
-        string number = $"NPT-{DateTime.UtcNow.Year}-{seq:D6}";
+        // Раньше номер генерировался как COUNT(*)+1 — коллизии при удалении записей
+        // и при параллельных запросах. Теперь — случайные 6 цифр + проверка уникальности.
+        string number;
+        var rnd = new Random();
+        do
+        {
+            number = $"NPT-{DateTime.UtcNow.Year}-{rnd.Next(0, 1_000_000):D6}";
+        }
+        while (await _nptRepo.FindByNumberAsync(number) != null);
 
         var entity = new NptEntity
         {

@@ -57,7 +57,9 @@ public class BankTelegramService : IBankTelegramService
             var qrData = $"{{\"npt\":\"{r.NptNumber}\",\"tin\":\"{r.Tin}\",\"sum\":{r.DebtSum},\"date\":\"{r.PaidAt:O}\"}}";
             using var qrStream = GenerateQrPng(qrData);
             // Используем InputFileStream вместо устаревшего InputOnlineFile
-            await _bot!.SendPhotoAsync(_chatId, new InputFileStream(qrStream, "receipt.png"), caption: text);
+            // SendPhoto (без Async) — актуальный метод в Telegram.Bot 20.x,
+            // SendPhotoAsync помечен Obsolete
+            await _bot!.SendPhoto(_chatId, new InputFileStream(qrStream, "receipt.png"), caption: text);
         }
         catch (Exception ex)
         {

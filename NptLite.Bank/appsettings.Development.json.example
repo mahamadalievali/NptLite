@@ -1,6 +1,0 @@
-{
-  "Telegram": {
-    "BankBotToken": "ВСТАВЬ_ТОКЕН_БОТА_БАНКА",
-    "BankChatId": "ВСТАВЬ_CHAT_ID"
-  }
-}
