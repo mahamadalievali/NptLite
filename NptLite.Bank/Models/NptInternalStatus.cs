@@ -1,13 +1,69 @@
 namespace NptLite.Bank.Models;
 
+/// <summary>
+/// Статический класс, содержащий константы для внутренних статусов банка.
+/// Используется для унификации значений статусов в коде и предотвращения опечаток.
+/// Каждый статус описывает текущее состояние банка в системе НПТ.
+/// </summary>
 public static class NptInternalStatus
 {
-    public const string New                    = "New";
-    public const string WaitingFunds           = "WaitingFunds";
-    public const string Paid                   = "Paid";
-    public const string ClosedExternally       = "ClosedExternally";
+    // ============================================================
+    // СТАТУСЫ ЖИЗНЕННОГО ЦИКЛА БАНКА
+    // ============================================================
+
+    /// <summary>
+    /// Новый банк, только что зарегистрированный в системе.
+    /// Ожидает проверки или начальной настройки.
+    /// </summary>
+    public const string New = "New";
+
+    /// <summary>
+    /// Банк ожидает поступления денежных средств (фондов) для начала работы.
+    /// Промежуточный статус между "New" и "Paid".
+    /// </summary>
+    public const string WaitingFunds = "WaitingFunds";
+
+    /// <summary>
+    /// Банк оплачен и активен в системе НПТ.
+    /// Полностью функционирует и может проводить транзакции.
+    /// </summary>
+    public const string Paid = "Paid";
+
+    /// <summary>
+    /// Банк закрыт по внешним причинам (не по инициативе системы НПТ).
+    /// Например, по решению регулятора или самого банка.
+    /// </summary>
+    public const string ClosedExternally = "ClosedExternally";
+
+    // ============================================================
+    // СТАТУСЫ ОЖИДАНИЯ И ПРОВЕРКИ
+    // ============================================================
+
+    /// <summary>
+    /// Банк ожидает подтверждения от ГНС (Государственной Налоговой Службы).
+    /// Временный статус при проверке банка через внешний API.
+    /// </summary>
     public const string WaitingGnsConfirmation = "WaitingGnsConfirmation";
-    public const string ErrorClientNotFound    = "ErrorClientNotFound";
-    public const string ErrorAccountNotFound   = "ErrorAccountNotFound";
-    public const string ErrorAccountBlocked    = "ErrorAccountBlocked";
+
+    // ============================================================
+    // СТАТУСЫ ОШИБОК
+    // ============================================================
+
+    /// <summary>
+    /// Ошибка: клиент не найден в системе.
+    /// Возникает при попытке выполнить операцию с несуществующим клиентом.
+    /// </summary>
+    public const string ErrorClientNotFound = "ErrorClientNotFound";
+
+    /// <summary>
+    /// Ошибка: банковский счет не найден.
+    /// Возникает при попытке выполнить операцию с несуществующим счетом.
+    /// </summary>
+    public const string ErrorAccountNotFound = "ErrorAccountNotFound";
+
+    /// <summary>
+    /// Ошибка: банковский счет заблокирован.
+    /// Возникает при попытке выполнить операцию с заблокированным счетом.
+    /// </summary>
+    public const string ErrorAccountBlocked = "ErrorAccountBlocked";
 }
